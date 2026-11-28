@@ -87,6 +87,11 @@ BOARD_KERNEL_CMDLINE := \
 BOARD_KERNEL_IMAGE_NAME := Image-dtb
 BOARD_KERNEL_SEPARATED_DTBO := true
 TARGET_KERNEL_SOURCE := kernel/samsung/sm8150
+# KernelSU-Next variant (TARGET_UNOFFICIAL_BUILD_ID=KSU): the kernel branch
+# lineage-24.0-ksu, checked out next to the normal one
+ifeq ($(TARGET_UNOFFICIAL_BUILD_ID),KSU)
+TARGET_KERNEL_SOURCE := kernel/samsung/sm8150-ksu
+endif
 
 # Kernel toolchain: clang r416183b for compiling, GNU ld from the GCC 4.9 prefix for
 # linking (CONFIG_MODVERSIONS + ld.lld fails on R_AARCH64_ABS32 against __crc_*).

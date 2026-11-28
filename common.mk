@@ -169,6 +169,12 @@ PRODUCT_COPY_FILES += \
     frameworks/av/media/libstagefright/data/media_codecs_google_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_video.xml
 
 # Overlays
+# KernelSU-Next variant (TARGET_UNOFFICIAL_BUILD_ID=KSU): its own update list, so
+# the Updater never offers the normal build to it or the other way round. Listed
+# first, so it takes precedence over overlay-lineage.
+ifeq ($(TARGET_UNOFFICIAL_BUILD_ID),KSU)
+DEVICE_PACKAGE_OVERLAYS += $(COMMON_PATH)/overlay-ksu
+endif
 DEVICE_PACKAGE_OVERLAYS += \
     $(COMMON_PATH)/overlay \
     $(COMMON_PATH)/overlay-lineage \

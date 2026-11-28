@@ -60,6 +60,16 @@
             "ResetOnInit": true
         },
         {
+            "Name": "L3MinFreq",
+            "Path": "/sys/class/devfreq/soc:qcom,cpu4-cpu-l3-lat/min_freq",
+            "Values": [
+                "1612800000",
+                "806400000",
+                "300000000"
+            ],
+            "ResetOnInit": true
+        },
+        {
             "Name": "PowerHALMainState",
             "Path": "vendor.powerhal.state",
             "Values": [
@@ -179,6 +189,18 @@
             "Node": "LLCCBWMinFreq",
             "Duration": 2000,
             "Value": "6881"
+        },
+        {
+            "PowerHint": "INTERACTION",
+            "Node": "L3MinFreq",
+            "Duration": 0,
+            "Value": "806400000"
+        },
+        {
+            "PowerHint": "LAUNCH",
+            "Node": "L3MinFreq",
+            "Duration": 2000,
+            "Value": "1612800000"
         },
         {
             "PowerHint": "SUSTAINED_PERFORMANCE",

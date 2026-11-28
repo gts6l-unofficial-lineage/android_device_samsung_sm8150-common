@@ -46,8 +46,9 @@ on init
 	chown system system  /sys/class/mdnie/mdnie/cabc
 	chown system system  /sys/class/mdnie/mdnie/bypass
 	chmod 0660 /sys/class/mdnie/mdnie/bypass
-	chown system media_rw /sys/class/mdnie/mdnie/sensorRGB
-	chmod 0660 /sys/class/mdnie/mdnie/sensorRGB
+	# sensorRGB stays with root: the LiveDisplay HAL offers colour calibration when
+	# it can write the node, and the driver only applies it in Samsung's browser
+	# and e-book scenarios
 	chown system media_rw /sys/class/mdnie/mdnie/mdnie_ldu
 	chmod 0660 /sys/class/mdnie/mdnie/mdnie_ldu
 	chown system media_rw /sys/class/mdnie/mdnie/night_mode
@@ -77,8 +78,6 @@ on init
 	chown system system  /sys/class/mdnie/mdnie1/cabc
 	chown system system  /sys/class/mdnie/mdnie1/bypass
 	chmod 0660 /sys/class/mdnie/mdnie1/bypass
-	chown system media_rw /sys/class/mdnie/mdnie1/sensorRGB
-	chmod 0660 /sys/class/mdnie/mdnie1/sensorRGB
 	chown system media_rw /sys/class/mdnie/mdnie1/mdnie_ldu
 	chmod 0660 /sys/class/mdnie/mdnie1/mdnie_ldu
 	chown system media_rw /sys/class/mdnie/mdnie1/night_mode

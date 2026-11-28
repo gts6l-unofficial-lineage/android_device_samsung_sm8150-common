@@ -226,9 +226,9 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml
 endif
 
-# LiveDisplay (mDNIe modes, outdoor mode, ACL)
+# LiveDisplay
 PRODUCT_PACKAGES += \
-    vendor.lineage.livedisplay-service.samsung-sm8150
+    vendor.lineage.livedisplay-service.samsung-qcom
 
 # Power (Lineage AIDL libperfmgr HAL). Android 17 no longer pulls libperfmgr in
 # implicitly: export its namespace and install the vendor variant explicitly.

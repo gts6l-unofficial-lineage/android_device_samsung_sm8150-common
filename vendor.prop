@@ -74,6 +74,9 @@ dalvik.vm.heapsize=512m
 dalvik.vm.heapstartsize=8m
 dalvik.vm.heaptargetutilization=0.75
 
+# Dalvik: run dex2oat as a 64-bit process (stock)
+dalvik.vm.dex2oat64.enabled=true
+
 # Display
 vendor.display.disable_ext_anim=1
 # The stock firmware switches the composer's idle fallback off; with the source-built

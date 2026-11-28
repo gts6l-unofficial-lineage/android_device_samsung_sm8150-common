@@ -94,7 +94,8 @@ TARGET_KERNEL_SOURCE := kernel/samsung/sm8150
 TARGET_KERNEL_CLANG_PATH := $(abspath prebuilts/clang/kernel/linux-x86/clang-r416183b)
 SAMSUNG_KERNEL_GCC64 := $(abspath prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/bin)/aarch64-linux-android-
 SAMSUNG_KERNEL_GCC32 := $(abspath prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9/bin)/arm-linux-androideabi-
-KERNEL_CC := CC=$(TARGET_KERNEL_CLANG_PATH)/bin/clang
+# Recursive: CCACHE_BIN is set after the board config (empty without USE_CCACHE).
+KERNEL_CC = CC="$(CCACHE_BIN) $(TARGET_KERNEL_CLANG_PATH)/bin/clang"
 KERNEL_CLANG_TRIPLE := CLANG_TRIPLE=aarch64-linux-gnu-
 # Device tree overlays: the bootloader applies dtbo.img on top of the appended dtbs,
 # which therefore need __symbols__ (stock dtbs have them). The defconfig leaves

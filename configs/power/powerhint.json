@@ -41,6 +41,25 @@
             "ResetOnInit": true
         },
         {
+            "Name": "CPUBWMinFreq",
+            "Path": "/sys/class/devfreq/soc:qcom,cpu-cpu-llcc-bw/min_freq",
+            "Values": [
+                "11856",
+                "2288"
+            ],
+            "ResetOnInit": true
+        },
+        {
+            "Name": "LLCCBWMinFreq",
+            "Path": "/sys/class/devfreq/soc:qcom,cpu-llcc-ddr-bw/min_freq",
+            "Values": [
+                "6881",
+                "2597",
+                "762"
+            ],
+            "ResetOnInit": true
+        },
+        {
             "Name": "PowerHALMainState",
             "Path": "vendor.powerhal.state",
             "Values": [
@@ -142,6 +161,24 @@
             "Node": "CPUBigPlusClusterMinFreq",
             "Duration": 2000,
             "Value": "2841600"
+        },
+        {
+            "PowerHint": "LAUNCH",
+            "Node": "CPUBWMinFreq",
+            "Duration": 2000,
+            "Value": "11856"
+        },
+        {
+            "PowerHint": "INTERACTION",
+            "Node": "LLCCBWMinFreq",
+            "Duration": 0,
+            "Value": "2597"
+        },
+        {
+            "PowerHint": "LAUNCH",
+            "Node": "LLCCBWMinFreq",
+            "Duration": 2000,
+            "Value": "6881"
         },
         {
             "PowerHint": "SUSTAINED_PERFORMANCE",

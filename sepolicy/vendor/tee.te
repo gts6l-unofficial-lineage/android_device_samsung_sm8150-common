@@ -9,6 +9,10 @@ allow tee sec_efs_file:file create_file_perms;
 
 set_prop(tee, vendor_qseecomd_prop)
 
-# qseecomd lists /efs and enters /efs/DAK
-allow tee efs_file:dir r_dir_perms;
+# qseecomd keeps the trustlets' secure file system in /efs (hashed directories
+# holding vTable and the data files). Widevine L1 reads its root of trust from
+# there and falls back to L3 without it. Stock grants the same.
+allow tee efs_file:dir create_dir_perms;
+allow tee efs_file:file create_file_perms;
+# ... and enters /efs/DAK
 allow tee dak_efs_file:dir search;

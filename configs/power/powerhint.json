@@ -79,6 +79,14 @@
             "ResetOnInit": true
         },
         {
+            "Name": "UfsClkScaleEnable",
+            "Path": "/sys/devices/platform/soc/1d84000.ufshc/clkscale_enable",
+            "Values": [
+                "0",
+                "1"
+            ]
+        },
+        {
             "Name": "PowerHALMainState",
             "Path": "vendor.powerhal.state",
             "Values": [
@@ -216,6 +224,12 @@
             "Node": "GPUIdleTimer",
             "Duration": 2000,
             "Value": "2000"
+        },
+        {
+            "PowerHint": "LAUNCH",
+            "Node": "UfsClkScaleEnable",
+            "Duration": 2000,
+            "Value": "0"
         },
         {
             "PowerHint": "SUSTAINED_PERFORMANCE",

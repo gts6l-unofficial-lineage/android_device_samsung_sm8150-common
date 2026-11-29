@@ -5,7 +5,9 @@ aaudio.hw_burst_min_usec=2000
 aaudio.mmap_exclusive_policy=1
 aaudio.mmap_policy=1
 af.fast_track_multiplier=1
+persist.vendor.audio.avs.afe_api_version=2
 persist.vendor.audio.fluence.speaker=true
+persist.vendor.audio.fluence.tmic.enabled=false
 persist.vendor.audio.fluence.voicecall=true
 persist.vendor.audio.fluence.voicecomm=true
 persist.vendor.audio.fluence.voicerec=false
@@ -16,9 +18,13 @@ persist.vendor.audio.spkr.cal.dynamic=true
 persist.vendor.audio.spv3.enable=true
 persist.vendor.audio.voicecall.speaker.stereo=true
 ro.af.client_heap_size_kbyte=7168
+ro.config.vc_call_vol_steps=8
 ro.vendor.audio.sdk.fluencetype=none
 ro.vendor.audio.sdk.ssr=false
 vendor.audio.adm.buffering.ms=3
+vendor.audio.dolby.ds2.enabled=false
+vendor.audio.dolby.ds2.hardbypass=false
+vendor.audio.enable.mirrorlink=false
 vendor.audio.flac.sw.decoder.24bit=true
 vendor.audio.hal.boot.timeout.ms=20000
 vendor.audio.hal.output.suspend.supported=true
@@ -39,6 +45,8 @@ vendor.audio_hal.in_period_size=144
 vendor.audio_hal.period_multiplier=4
 vendor.audio_hal.period_size=192
 vendor.voice.path.for.pcm.voip=true
+# Audio: the stock HAL handles USB headsets and DACs only with its USB extension on
+vendor.audio.feature.usb_offload.enable=true
 
 # Bluetooth
 # Profiles are off unless enabled here. A2DP is encoded in software and sent through the

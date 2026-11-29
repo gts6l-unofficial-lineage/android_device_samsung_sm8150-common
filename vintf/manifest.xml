@@ -1,7 +1,8 @@
 <!--
     Stock Samsung HIDL services shipped from the T865XXU6DXE1 vendor image that do not
     carry their own VINTF fragment (entries taken from the stock vendor manifest.xml),
-    and the HIDL audio HAL built from source (entries as in sm8250-common).
+    and the HIDL audio HAL service built from source around the stock audio HAL
+    (entries as in sm8250-common).
 -->
 <manifest version="2.0" type="device" target-level="7">
     <hal format="hidl">
@@ -28,6 +29,11 @@
         <name>android.hardware.keymaster</name>
         <transport>hwbinder</transport>
         <fqname>@4.0::IKeymasterDevice/default</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>vendor.qti.hardware.audiohalext</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IAudioHalExt/default</fqname>
     </hal>
     <hal format="hidl">
         <name>vendor.qti.hardware.qseecom</name>

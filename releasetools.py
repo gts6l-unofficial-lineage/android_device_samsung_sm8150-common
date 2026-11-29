@@ -1,4 +1,5 @@
 #
+# SPDX-FileCopyrightText: 2023 The LineageOS Project
 # SPDX-FileCopyrightText: 2026 lunar-seal
 # SPDX-License-Identifier: Apache-2.0
 #

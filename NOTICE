@@ -13,11 +13,18 @@ Project:
 
   - android_device_samsung_sm8250-common  (Samsung Qualcomm common layer:
     config.fs, SEPolicy, Wi-Fi overlay, framework overlays, init layout,
-    recovery init script, sensor NDK bridge shim)
-  - android_device_oneplus_sm8150-common  (SM8150/msmnile platform layer:
-    power hint configuration, board configuration)
+    recovery init script, sensor NDK bridge shim, releasetools.py)
+  - android_device_oneplus_sm8150-common  (SM8150/msmnile platform layer: the
+    msmnile values in BoardConfigCommon.mk, the power HAL and display/audio
+    packages in common.mk, the layout and power HAL state nodes of
+    configs/power/powerhint.json, whose performance values are Samsung's from
+    the stock perf HAL tables, and the layout of extract-files.py)
   - android_device_samsung_exynos9820-common and android_device_samsung_beyond2lte
     (same-generation Samsung conventions, extract-utils usage)
+
+Files adapted from these trees were modified for this port by lunar-seal; their
+headers keep The LineageOS Project's copyright, and the git history records the
+changes.
 
 The framework overlay and init.samsung.display.rc carry Android Open Source
 Project headers.

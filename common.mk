@@ -127,8 +127,8 @@ PRODUCT_PACKAGES += \
 # does not and binds the stock libs to the platform libcrypto.
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@4.0-service.samsung
-
-$(call soong_config_set,samsungVars,target_keymaster4_library,//vendor/samsung/sm8150-common:libskeymaster4device)
+# The device makefile points samsungVars.target_keymaster4_library at its libskeymaster4device
+# (built per model, so it lives in the device's vendor namespace).
 
 # Lineage Health: charging control through the Samsung slate mode node.
 # Slate mode cuts the charger off (cable_type NONE in drivers/battery_v2), so the

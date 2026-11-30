@@ -5,10 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-from extract_utils.fixups_blob import (
-    blob_fixup,
-    blob_fixups_user_type,
-)
 from extract_utils.fixups_lib import (
     lib_fixups,
     lib_fixups_user_type,
@@ -43,21 +39,9 @@ lib_fixups: lib_fixups_user_type = {
     ): lib_fixup_vendor_suffix,
 }
 
-blob_fixups: blob_fixups_user_type = {
-    ('vendor/lib/libwvhidl.so', 'vendor/lib/mediadrm/libwvdrmengine.so'): blob_fixup()
-        .add_needed('libcrypto_shim.so'),
-    ('vendor/lib64/hw/gatekeeper.mdfpp.so', 'vendor/lib64/libkeymaster_helper.so', 'vendor/lib64/libskeymaster4device.so'): blob_fixup()
-        .replace_needed('libcrypto.so', 'libcrypto-v33.so'),
-    # The stock service needs the Samsung Gatekeeper implementation (isMdfppGatekeeper() etc.),
-    # not the AOSP android.hardware.gatekeeper@1.0-impl of the same name; it ships as -v30.
-    'vendor/bin/hw/android.hardware.gatekeeper@1.0-service': blob_fixup()
-        .replace_needed('android.hardware.gatekeeper@1.0-impl.so', 'android.hardware.gatekeeper@1.0-impl-v30.so'),
-}  # fmt: skip
-
 module = ExtractUtilsModule(
     'sm8150-common',
     'samsung',
-    blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
 )

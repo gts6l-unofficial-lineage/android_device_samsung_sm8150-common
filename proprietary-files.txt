@@ -29,12 +29,7 @@ vendor/lib/hw/vendor.qti.hardware.audiohalext@1.0-impl.so
 vendor/lib/lib_SoundAlive_SRC384_ver320.so
 vendor/lib/lib_soundaliveresampler.so
 vendor/lib/liba2dpoffload.so
-vendor/lib/libacdb-fts.so
-vendor/lib/libacdbloader.so
-vendor/lib/libacdbrtac.so
-vendor/lib/libadiertac.so
 vendor/lib/libadm.so
-vendor/lib/libaudcal.so
 vendor/lib/libaudio_log_utils.so
 vendor/lib/libaudio_soundtrigger.so
 vendor/lib/libaudioconfigstore.so
@@ -56,11 +51,6 @@ vendor/lib/libsndmonitor.so
 vendor/lib/libspkrprot.so
 vendor/lib/libunshorten.so
 vendor/lib/vendor.qti.hardware.audiohalext@1.0.so
-vendor/lib64/libacdb-fts.so
-vendor/lib64/libacdbloader.so
-vendor/lib64/libacdbrtac.so
-vendor/lib64/libadiertac.so
-vendor/lib64/libaudcal.so
 vendor/lib64/libdiag.so
 
 # Audio FX modules
@@ -69,10 +59,8 @@ vendor/lib/soundfx/libaudioeffectoffload.so
 # Bluetooth
 vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti
 vendor/etc/init/android.hardware.bluetooth@1.0-service-qti.rc
-vendor/lib/hw/android.hardware.bluetooth@1.0-impl-qti.so
 vendor/lib/vendor.samsung.hardware.bluetooth@2.0.so
 vendor/lib64/com.qualcomm.qti.ant@1.0.so
-vendor/lib64/hw/android.hardware.bluetooth@1.0-impl-qti.so
 vendor/lib64/vendor.qti.hardware.fm@1.0.so
 vendor/lib64/vendor.samsung.hardware.bluetooth@2.0.so
 
@@ -87,7 +75,6 @@ vendor/etc/vintf/manifest/android.hardware.cas@1.2-service.xml:vendor/etc/vintf/
 
 # DRM (QSEECOM / TEE)
 vendor/bin/hw/vendor.qti.hardware.qseecom@1.0-service
-vendor/bin/qseecomd
 vendor/etc/init/qseecomd.rc
 vendor/etc/init/vendor.qti.hardware.qseecom@1.0-service.rc
 vendor/lib/hw/vendor.qti.hardware.qseecom@1.0-impl.so
@@ -111,34 +98,24 @@ vendor/lib64/vendor.qti.hardware.qseecom@1.0.so
 vendor/lib64/vendor.qti.hardware.tui_comm@1.0.so
 
 # DRM (Widevine)
-vendor/bin/hw/android.hardware.drm@1.3-service.widevine
-vendor/etc/init/android.hardware.drm@1.3-service.widevine.rc
-vendor/etc/vintf/manifest/manifest_android.hardware.drm@1.3-service.widevine.xml
 vendor/lib/libcpion.so
 vendor/lib/libhdcpsrm.so
 vendor/lib/liboemcrypto.so
-vendor/lib/libwvhidl.so
-vendor/lib/mediadrm/libwvdrmengine.so
 
 # Fingerprint
-vendor/lib64/libbauthserver.so
-vendor/lib64/libbauthtzcommon.so
 vendor/lib64/libegis_fp_normal_sensor_test.so
 vendor/lib64/libgf_in_system_lib.so
 vendor/lib64/libqfp_sensortest.so
 vendor/lib64/libsynaFpSensorTestNwd.so
 
 # Gatekeeper
-vendor/bin/hw/android.hardware.gatekeeper@1.0-service
 vendor/etc/init/android.hardware.gatekeeper@1.0-service.rc:vendor/etc/init/android.hardware.gatekeeper@1.0-service-samsung.rc
 vendor/lib64/android.hardware.gatekeeper@1.0-impl.so:vendor/lib64/android.hardware.gatekeeper@1.0-impl-v30.so;FIX_SONAME
-vendor/lib64/hw/gatekeeper.mdfpp.so
 
 # GNSS
 vendor/bin/hw/android.hardware.gnss@2.1-service-qti
 vendor/bin/loc_launcher
 vendor/bin/lowi-server
-vendor/bin/xtra-daemon
 vendor/etc/flp.conf
 vendor/etc/gnss_antenna_info.conf
 vendor/etc/gps.conf
@@ -156,18 +133,12 @@ vendor/lib64/libdataitems.so
 vendor/lib64/libgeofencing.so
 vendor/lib64/libgnss.so
 vendor/lib64/libgps.utils.so
-vendor/lib64/libizat_core.so
-vendor/lib64/liblbs_core.so
-vendor/lib64/libloc_api_v02.so
 vendor/lib64/libloc_core.so
 vendor/lib64/libloc_socket.so
 vendor/lib64/liblocation_api.so
-vendor/lib64/liblocationservice.so
-vendor/lib64/liblocationservice_glue.so
 vendor/lib64/liblowi_client.so
 vendor/lib64/libmdmdetect.so
 vendor/lib64/libmmosal.so
-vendor/lib64/libpdmapper.so
 vendor/lib64/libperipheral_client.so
 vendor/lib64/libqcc_file_agent.so
 vendor/lib64/libqmi_cci.so
@@ -185,7 +156,6 @@ vendor/lib64/libdisplayqos.so
 vendor/lib64/libdpps.so
 vendor/lib64/libhdr_tm.so
 vendor/lib64/libqseed3.so
-vendor/lib64/libsdedrm.so
 vendor/lib64/libsdm-color.so
 vendor/lib64/libsdm-colormgr-algo.so
 vendor/lib64/libsdm-diag.so
@@ -240,8 +210,6 @@ vendor/firmware/ipa_fws.mdt
 
 # Keymaster
 vendor/bin/sec_nvm
-vendor/lib64/libkeymaster_helper.so
-vendor/lib64/libskeymaster4device.so
 vendor/lib64/libspcom.so
 
 # Media (seccomp policy extension for the OMX service)
@@ -254,11 +222,7 @@ vendor/bin/pm_proxy_helper
 vendor/etc/init/pm_proxy_helper.rc
 vendor/lib64/libqmi_csi.so
 
-# Protection domain mapper
-vendor/bin/pd-mapper
-
 # Remote storage / TFTP
-vendor/bin/rmt_storage
 vendor/bin/tftp_server
 vendor/etc/init/vendor.qti.rmt_storage.rc
 vendor/etc/init/vendor.qti.tftp.rc
@@ -273,30 +237,14 @@ vendor/bin/hw/rild
 vendor/bin/irsc_util
 vendor/etc/data/dsi_config.xml
 vendor/etc/data/netmgr_config.xml
-vendor/etc/init/init.vendor.rilchip.rc
-vendor/etc/init/init.vendor.rilcommon.rc
-vendor/etc/plmn_delta.bin
-vendor/etc/plmn_delta_attaio.bin
-vendor/etc/plmn_delta_hktw.bin
-vendor/etc/plmn_delta_usagsm.bin
-vendor/etc/plmn_se13.bin
-vendor/etc/sec_config_oem
-vendor/lib64/libconfigdb.so
-vendor/lib64/libdsi_netctrl.so
 vendor/lib64/libdsutils.so
 vendor/lib64/libengmode_client.so
 vendor/lib64/libfloatingfeature.so
 vendor/lib64/libidl.so
-vendor/lib64/libnetmgr.so
-vendor/lib64/libqdi.so
-vendor/lib64/libqmi.so
 vendor/lib64/libqmi_client_helper.so
 vendor/lib64/libqmi_client_qmux.so
-vendor/lib64/libqmiextservices.so
-vendor/lib64/libqmiservices-sem-ext.so
 vendor/lib64/libqmiservices.so
 vendor/lib64/libril_sem.so
-vendor/lib64/libsec-ril.so
 vendor/lib64/libsecnativefeature.so
 vendor/lib64/libsecril-client.so
 vendor/lib64/libtime_genoff.so
@@ -304,10 +252,8 @@ vendor/lib64/libvkmanager_vendor.so
 vendor/lib64/libxml.so
 vendor/lib64/vendor.samsung.hardware.radio.bridge@2.0.so
 vendor/lib64/vendor.samsung.hardware.radio.bridge@2.1.so
-vendor/lib64/vendor.samsung.hardware.radio.channel@2.0.so
 
 # Sensors
-vendor/bin/factory.ssc
 vendor/bin/sscrpcd
 vendor/etc/init/vendor.sensors.sscrpcd.rc
 vendor/etc/sensors/hals.conf
@@ -334,68 +280,16 @@ vendor/bin/time_daemon
 vendor/etc/init/init.time_daemon.rc
 
 # WiFi
-vendor/bin/cnss-daemon
-vendor/bin/hw/macloader
 vendor/etc/wifi/indoorchannel.info
 vendor/etc/wifi/p2p_supplicant_overlay.conf
 vendor/etc/wifi/wpa_supplicant_overlay.conf
 
 # WiFi (firmware)
 vendor/firmware/wlan/qca_cld/WCNSS_qcom_cfg.ini
-vendor/firmware/wlan/qca_cld/bdwlan.bin
-vendor/firmware/wlan/qca_cld/bdwlan.bin1
-vendor/firmware/wlan/qca_cld/bdwlan.bin2
 vendor/firmware/wlan/qca_cld/regdb.bin
 vendor/firmware/wlanmdsp.mbn
 
-# Sensors (configs)
-vendor/etc/sensors/config/ak991x_dri_0.json
-vendor/etc/sensors/config/lsm6dso_0.json
-vendor/etc/sensors/config/lsm6dso_0_8g.json
-vendor/etc/sensors/config/msmnile_ak991x_0.json
-vendor/etc/sensors/config/msmnile_ak991x_1.json
-vendor/etc/sensors/config/msmnile_ak991x_2.json
-vendor/etc/sensors/config/msmnile_ak991x_6.json
-vendor/etc/sensors/config/msmnile_lsm6dso_0.json
-vendor/etc/sensors/config/msmnile_lsm6dso_1.json
-vendor/etc/sensors/config/msmnile_lsm6dso_4.json
-vendor/etc/sensors/config/msmnile_power_0.json
-vendor/etc/sensors/config/msmnile_qrd_lsm6dso_0.json
-vendor/etc/sensors/config/msmnile_veml3328_0.json
-vendor/etc/sensors/config/pah_8011_0_platform.ppg_enable_ex_1.json
-vendor/etc/sensors/config/pah_8011_0_platform.ppg_enable_ex_2.json
-vendor/etc/sensors/config/sns_amd.json
-vendor/etc/sensors/config/sns_amd_sw_disabled.json
-vendor/etc/sensors/config/sns_amd_sw_enabled.json
-vendor/etc/sensors/config/sns_basic_gestures.json
-vendor/etc/sensors/config/sns_bring_to_ear.json
-vendor/etc/sensors/config/sns_ccd.json
-vendor/etc/sensors/config/sns_cm.json
-vendor/etc/sensors/config/sns_dae.json
-vendor/etc/sensors/config/sns_device_orient.json
-vendor/etc/sensors/config/sns_diag_filter.json
-vendor/etc/sensors/config/sns_distance_bound.json
-vendor/etc/sensors/config/sns_dpc.json
-vendor/etc/sensors/config/sns_facing.json
-vendor/etc/sensors/config/sns_fmv.json
-vendor/etc/sensors/config/sns_geomag_rv.json
-vendor/etc/sensors/config/sns_gyro_cal.json
-vendor/etc/sensors/config/sns_hw_revision.json
-vendor/etc/sensors/config/sns_mag_cal.json
-vendor/etc/sensors/config/sns_multishake.json
-vendor/etc/sensors/config/sns_pedometer.json
-vendor/etc/sensors/config/sns_rmd.json
-vendor/etc/sensors/config/sns_rotv.json
-vendor/etc/sensors/config/sns_smd.json
-vendor/etc/sensors/config/sns_tilt.json
-vendor/etc/sensors/config/sns_tilt_sw_disabled.json
-vendor/etc/sensors/config/sns_tilt_sw_enabled.json
-vendor/etc/sensors/config/sns_tilt_to_wake.json
-vendor/etc/sensors/config/sns_wrist_pedo.json
-vendor/etc/sensors/config/veml3328_0.json
-
 # Init scripts
-vendor/bin/init.class_main.sh
 vendor/bin/init.mdm.sh
 vendor/bin/init.qcom.class_core.sh
 vendor/bin/init.qcom.early_boot.sh
@@ -418,8 +312,5 @@ vendor/lib/libqmi_encdec.so
 vendor/lib/libsecnativefeature.so
 vendor/lib/libsnsapi.so
 
-# Configuration read by path (libfloatingfeature, libsec-ril, libdrmfs)
-vendor/etc/floating_feature.xml
+# Configuration read by path (libdrmfs)
 vendor/etc/gpfspath_oem_config.xml
-vendor/etc/mtu-conf.xml
-vendor/etc/pdpcnt-conf.xml

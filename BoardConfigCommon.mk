@@ -195,6 +195,9 @@ TARGET_USES_ION := true
 # Properties
 TARGET_PRODUCT_PROP += $(COMMON_PATH)/product.prop
 TARGET_VENDOR_PROP += $(COMMON_PATH)/vendor.prop
+ifneq ($(TARGET_IS_WIFI-ONLY),true)
+TARGET_VENDOR_PROP += $(COMMON_PATH)/ril.prop
+endif
 
 # Recovery
 BOARD_HAS_DOWNLOAD_MODE := true
@@ -203,7 +206,9 @@ TARGET_RECOVERY_FSTAB := $(COMMON_PATH)/init/fstab.qcom
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 
 # RIL
+ifneq ($(TARGET_IS_WIFI-ONLY),true)
 ENABLE_VENDOR_RIL_SERVICE := true
+endif
 
 # Security patch (stock vendor ro.vendor.build.security_patch, T865XXU6DXE1)
 VENDOR_SECURITY_PATCH := 2023-08-01

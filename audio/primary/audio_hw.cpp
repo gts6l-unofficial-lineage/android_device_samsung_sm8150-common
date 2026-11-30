@@ -11,6 +11,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
+#include <atomic>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -23,6 +25,7 @@
 #include <hardware/hardware.h>
 #include <log/log.h>
 #include <system/audio.h>
+#include <audio_utils/primitives.h>
 #include <tinyalsa/asoundlib.h>
 
 namespace {
@@ -44,19 +47,35 @@ constexpr int kSlotPositions180[] = {1, 0, 1, 0};
 constexpr int kSlotPositions270[] = {0, 0, 1, 1};
 
 // Set to 4 on devices whose Sound Booster library drives the four speakers one by one. The
-// stock framework runs it on the mix of every speaker output and hands the HAL four channels
-// for a stream that was opened as stereo; the HAL opens the speaker link with four channels
-// once it is told so (l_effect_tdm_framework_enable) and keeps two for every other device.
+// stock framework mixes stereo, runs the library behind the mix of every speaker output (an
+// endpoint, not an effect of the output) and hands the HAL its four channels for a stream that
+// was opened as stereo; the HAL opens the speaker link with four channels once it is told so
+// (l_effect_tdm_framework_enable) and keeps two for every other device.
 //
-// Here the mixers of the framework have four channels all the time (the audio policy lists
-// AUDIO_CHANNEL_OUT_QUAD), the effect fills them, and this wrapper is what the stock framework
-// is to the HAL: the stream is opened as stereo, gets the four channels while it is routed to
-// the speakers and the front pair otherwise. The amplifiers stay on the slots of the stock
-// mixer paths (0 to 3), the library places the channels by rotation itself.
+// This wrapper is that endpoint: the mixers of the framework have two channels, so multichannel
+// tracks are downmixed as usual, and while a stream is routed to the speakers the wrapper turns
+// its stereo into the four channels with the library (through the effect library of Sound
+// Booster, which the effect that SoundBoosterStage attaches controls), or, while that effect is
+// off, by giving each speaker the left or the right channel by rotation. The amplifiers stay on
+// the slots of the stock mixer paths (0 to 3).
 constexpr char kSpeakerChannelsProperty[] = "ro.vendor.audio.soundbooster.channels";
 
-// Outputs that are passed on as the framework opens them: the stock HAL has no four channels
-// for these.
+// The effect library, loaded by the effect HAL in this process too; see SoundBoosterEffect.cpp
+// in hardware/samsung for the endpoint functions.
+constexpr char kSoundBoosterLibPath[] = "/vendor/lib/soundfx/libsamsungSoundbooster_plus.so";
+
+struct SoundBoosterEndpoint;
+SoundBoosterEndpoint* (*gEndpointCreate)(uint32_t sampleRate);
+void (*gEndpointRelease)(SoundBoosterEndpoint* endpoint);
+int (*gEndpointProcess)(SoundBoosterEndpoint* endpoint, float* out, float* in, size_t frames,
+                        bool speaker);
+
+// Frames converted to float at a time.
+constexpr size_t kEndpointFrames = 1024;
+
+// The mixer outputs, which the stock HAL gives four channels on the speakers.
+constexpr audio_output_flags_t kQuadFlags = static_cast<audio_output_flags_t>(
+        AUDIO_OUTPUT_FLAG_PRIMARY | AUDIO_OUTPUT_FLAG_DEEP_BUFFER | AUDIO_OUTPUT_FLAG_FAST);
 constexpr audio_output_flags_t kNoQuadFlags = static_cast<audio_output_flags_t>(
         AUDIO_OUTPUT_FLAG_DIRECT | AUDIO_OUTPUT_FLAG_COMPRESS_OFFLOAD |
         AUDIO_OUTPUT_FLAG_MMAP_NOIRQ | AUDIO_OUTPUT_FLAG_INCALL_MUSIC);
@@ -68,9 +87,11 @@ struct QuadStream {
     audio_io_handle_t handle;
     audio_devices_t devices;
     audio_format_t format;
+    SoundBoosterEndpoint* endpoint;
     std::vector<uint8_t> buffer;
+    std::vector<float> stereo;
+    std::vector<float> quad;
     ssize_t (*write)(audio_stream_out*, const void*, size_t);
-    size_t (*getBufferSize)(const audio_stream*);
     int (*setParameters)(audio_stream*, const char*);
     int (*getPresentationPosition)(const audio_stream_out*, uint64_t*, struct timespec*);
     int (*getRenderPosition)(const audio_stream_out*, uint32_t*);
@@ -82,6 +103,12 @@ struct QuadStream {
     bool positionOnSpeakers;
     uint64_t positionBase;
     uint64_t halPositionBase;
+
+    ~QuadStream() {
+        if (endpoint != nullptr) {
+            gEndpointRelease(endpoint);
+        }
+    }
 };
 
 // Frames the HAL counts per frame of the framework: it was opened for stereo, so a buffer of
@@ -133,6 +160,8 @@ int (*gStockCreateAudioPatch)(audio_hw_device*, unsigned int, const audio_port_c
                               unsigned int, const audio_port_config*, audio_patch_handle_t*);
 
 bool gQuadSpeakers;
+// Without the library: the channel (0 left, 1 right) of each speaker by rotation.
+std::atomic<const int*> gQuadSlots = kSlotPositions0;
 std::mutex gQuadLock;
 std::map<const audio_stream*, std::shared_ptr<QuadStream>> gQuadStreams;
 
@@ -172,46 +201,65 @@ bool onSpeakers(audio_devices_t devices) {
     return (mask & AUDIO_DEVICE_BIT_IN) == 0 && (mask & AUDIO_DEVICE_OUT_SPEAKER) != 0;
 }
 
-// Four channels to the front pair, with the back pair added for the rare track that has one.
-template <typename T, typename Sum>
-void foldToStereo(const void* in, void* out, size_t frames, Sum min, Sum max) {
+// Stereo to one channel per speaker, by rotation.
+template <typename T>
+void expandBySlots(const void* in, void* out, size_t frames, const int* slots) {
     const auto src = static_cast<const T*>(in);
     const auto dst = static_cast<T*>(out);
 
     for (size_t i = 0; i < frames; i++) {
-        for (size_t c = 0; c < 2; c++) {
-            const Sum sum = static_cast<Sum>(src[4 * i + c]) + src[4 * i + 2 + c];
-            dst[2 * i + c] = static_cast<T>(sum < min ? min : sum > max ? max : sum);
+        for (size_t c = 0; c < 4; c++) {
+            dst[4 * i + c] = src[2 * i + slots[c]];
         }
     }
 }
 
-// Without the effect (it is not attached to this output, or it is switched off) the mixer
-// leaves the back pair empty and two of the four speakers would stay silent. The effect leaves
-// it empty too while the tablet is upright and one of left and right is silent; that sound then
-// plays on all four speakers.
-template <typename T>
-bool backPairSilent(const void* in, size_t frames) {
-    const auto src = static_cast<const T*>(in);
+// Stereo to four channels with the library. Returns false while it does not run.
+bool expandByEndpoint(QuadStream* quad, const void* in, void* out, size_t frames, bool speaker) {
+    if (quad->endpoint == nullptr) {
+        return false;
+    }
 
-    for (size_t i = 0; i < frames; i++) {
-        if (src[4 * i + 2] != 0 || src[4 * i + 3] != 0) {
+    for (size_t done = 0; done < frames;) {
+        const size_t n = std::min(frames - done, kEndpointFrames);
+        float* stereo = quad->stereo.data();
+        float* four = quad->quad.data();
+
+        switch (quad->format) {
+            case AUDIO_FORMAT_PCM_16_BIT:
+                memcpy_to_float_from_i16(stereo, static_cast<const int16_t*>(in) + 2 * done,
+                                         2 * n);
+                break;
+            case AUDIO_FORMAT_PCM_8_24_BIT:
+                memcpy_to_float_from_q8_23(stereo, static_cast<const int32_t*>(in) + 2 * done,
+                                           2 * n);
+                break;
+            default:
+                memcpy(stereo, static_cast<const float*>(in) + 2 * done, 2 * n * sizeof(float));
+                break;
+        }
+
+        if (gEndpointProcess(quad->endpoint, four, stereo, n, speaker) != 0) {
+            // Off: the whole buffer goes the other way, the library has not seen any of it.
             return false;
         }
+
+        switch (quad->format) {
+            case AUDIO_FORMAT_PCM_16_BIT:
+                memcpy_to_i16_from_float(static_cast<int16_t*>(out) + 4 * done, four, 4 * n);
+                break;
+            case AUDIO_FORMAT_PCM_8_24_BIT:
+                memcpy_to_q8_23_from_float_with_clamp(static_cast<int32_t*>(out) + 4 * done,
+                                                      four, 4 * n);
+                break;
+            default:
+                memcpy(static_cast<float*>(out) + 4 * done, four, 4 * n * sizeof(float));
+                break;
+        }
+        done += n;
     }
 
     return true;
-}
-
-template <typename T>
-void copyFrontToBack(const void* in, void* out, size_t frames) {
-    const auto src = static_cast<const T*>(in);
-    const auto dst = static_cast<T*>(out);
-
-    for (size_t i = 0; i < frames; i++) {
-        dst[4 * i] = dst[4 * i + 2] = src[4 * i];
-        dst[4 * i + 1] = dst[4 * i + 3] = src[4 * i + 1];
-    }
 }
 
 ssize_t quadWrite(audio_stream_out* stream, const void* buffer, size_t bytes) {
@@ -222,58 +270,32 @@ ssize_t quadWrite(audio_stream_out* stream, const void* buffer, size_t bytes) {
     }
 
     std::lock_guard<std::mutex> lock(quad->lock);
-    const bool wide = quad->format != AUDIO_FORMAT_PCM_16_BIT;
-    const size_t frames = bytes / (wide ? 4 * sizeof(int32_t) : 4 * sizeof(int16_t));
-
-    if (quad->buffer.size() < bytes) {
-        quad->buffer.resize(bytes);
-    }
-
     const bool speakers = onSpeakers(quad->devices);
     followRoute(quad.get(), stream, speakers);
 
-    if (speakers) {
-        if (wide ? backPairSilent<int32_t>(buffer, frames)
-                 : backPairSilent<int16_t>(buffer, frames)) {
-            if (wide) {
-                copyFrontToBack<int32_t>(buffer, quad->buffer.data(), frames);
-            } else {
-                copyFrontToBack<int16_t>(buffer, quad->buffer.data(), frames);
-            }
-            buffer = quad->buffer.data();
-        }
+    if (!speakers) {
         return quad->write(stream, buffer, bytes);
     }
 
-    switch (quad->format) {
-        case AUDIO_FORMAT_PCM_16_BIT:
-            foldToStereo<int16_t, int32_t>(buffer, quad->buffer.data(), frames, INT16_MIN,
-                                           INT16_MAX);
-            break;
-        case AUDIO_FORMAT_PCM_8_24_BIT:
-            foldToStereo<int32_t, int64_t>(buffer, quad->buffer.data(), frames, -(1 << 23),
-                                           (1 << 23) - 1);
-            break;
-        case AUDIO_FORMAT_PCM_FLOAT:
-            foldToStereo<float, float>(buffer, quad->buffer.data(), frames, -1.0f, 1.0f);
-            break;
-        default:
-            foldToStereo<int32_t, int64_t>(buffer, quad->buffer.data(), frames, INT32_MIN,
-                                           INT32_MAX);
-            break;
+    const bool narrow = quad->format == AUDIO_FORMAT_PCM_16_BIT;
+    const size_t frames = bytes / (narrow ? 2 * sizeof(int16_t) : 2 * sizeof(int32_t));
+
+    if (quad->buffer.size() < 2 * bytes) {
+        quad->buffer.resize(2 * bytes);
     }
 
-    const auto ret = quad->write(stream, quad->buffer.data(), bytes / 2);
-    return ret > 0 ? ret * 2 : ret;
-}
+    if (!expandByEndpoint(quad.get(), buffer, quad->buffer.data(), frames,
+                          quad->devices == AUDIO_DEVICE_OUT_SPEAKER)) {
+        const int* slots = gQuadSlots.load();
+        if (narrow) {
+            expandBySlots<int16_t>(buffer, quad->buffer.data(), frames, slots);
+        } else {
+            expandBySlots<int32_t>(buffer, quad->buffer.data(), frames, slots);
+        }
+    }
 
-audio_channel_mask_t quadGetChannels(const audio_stream* /* stream */) {
-    return AUDIO_CHANNEL_OUT_QUAD;
-}
-
-size_t quadGetBufferSize(const audio_stream* stream) {
-    const auto quad = findQuadStream(stream);
-    return quad == nullptr ? 0 : quad->getBufferSize(stream) * 2;
+    const auto ret = quad->write(stream, quad->buffer.data(), 2 * bytes);
+    return ret > 0 ? ret / 2 : ret;
 }
 
 int quadGetPresentationPosition(const audio_stream_out* stream, uint64_t* frames,
@@ -376,25 +398,33 @@ int adevCreateAudioPatch(audio_hw_device* dev, unsigned int numSources,
 int adevOpenOutputStream(audio_hw_device* dev, audio_io_handle_t handle, audio_devices_t devices,
                          audio_output_flags_t flags, audio_config* config,
                          audio_stream_out** streamOut, const char* address) {
-    if (config->channel_mask != AUDIO_CHANNEL_OUT_QUAD || (flags & kNoQuadFlags) != 0) {
-        return gStockOpenOutputStream(dev, handle, devices, flags, config, streamOut, address);
-    }
-
-    config->channel_mask = AUDIO_CHANNEL_OUT_STEREO;
     const auto ret = gStockOpenOutputStream(dev, handle, devices, flags, config, streamOut, address);
-    config->channel_mask = AUDIO_CHANNEL_OUT_QUAD;
 
-    if (ret != 0) {
+    if (ret != 0 || (flags & kQuadFlags) == 0 || (flags & kNoQuadFlags) != 0) {
         return ret;
     }
 
     const auto stream = *streamOut;
+    const auto format = stream->common.get_format(&stream->common);
+
+    if (stream->common.get_channels(&stream->common) != AUDIO_CHANNEL_OUT_STEREO ||
+        (format != AUDIO_FORMAT_PCM_16_BIT && format != AUDIO_FORMAT_PCM_8_24_BIT &&
+         format != AUDIO_FORMAT_PCM_FLOAT)) {
+        ALOGW("Output %d (flags %#x, format %#x) is not stereo PCM: two channels only", handle,
+              flags, format);
+        return ret;
+    }
+
     const auto quad = std::make_shared<QuadStream>();
     quad->handle = handle;
     quad->devices = devices;
-    quad->format = stream->common.get_format(&stream->common);
+    quad->format = format;
+    quad->endpoint = gEndpointCreate != nullptr
+                             ? gEndpointCreate(stream->common.get_sample_rate(&stream->common))
+                             : nullptr;
+    quad->stereo.resize(2 * kEndpointFrames);
+    quad->quad.resize(4 * kEndpointFrames);
     quad->write = stream->write;
-    quad->getBufferSize = stream->common.get_buffer_size;
     quad->setParameters = stream->common.set_parameters;
     quad->getPresentationPosition = stream->get_presentation_position;
     quad->getRenderPosition = stream->get_render_position;
@@ -408,8 +438,6 @@ int adevOpenOutputStream(audio_hw_device* dev, audio_io_handle_t handle, audio_d
     }
 
     stream->write = quadWrite;
-    stream->common.get_channels = quadGetChannels;
-    stream->common.get_buffer_size = quadGetBufferSize;
     stream->common.set_parameters = quadSetParameters;
     if (stream->get_presentation_position != nullptr) {
         stream->get_presentation_position = quadGetPresentationPosition;
@@ -418,8 +446,9 @@ int adevOpenOutputStream(audio_hw_device* dev, audio_io_handle_t handle, audio_d
         stream->get_render_position = quadGetRenderPosition;
     }
 
-    ALOGI("Output %d (flags %#x, format %#x) has four channels for the speakers", handle, flags,
-          quad->format);
+    ALOGI("Output %d (flags %#x, format %#x) has four channels for the speakers, %s", handle,
+          flags, quad->format,
+          quad->endpoint != nullptr ? "with Sound Booster" : "without Sound Booster");
     return 0;
 }
 
@@ -444,7 +473,17 @@ int adevSetParameters(audio_hw_device* dev, const char* kvpairs) {
 
     if (str_parms_get_str(parms, "rotation", value, sizeof(value)) >= 0) {
         if (gQuadSpeakers) {
-            // The effect places the channels, the amplifiers keep their slots.
+            // The amplifiers keep their slots: Sound Booster places the channels, or the
+            // wrapper while it is off.
+            if (!strcmp(value, "0")) {
+                gQuadSlots = kSlotPositions0;
+            } else if (!strcmp(value, "90")) {
+                gQuadSlots = kSlotPositions90;
+            } else if (!strcmp(value, "180")) {
+                gQuadSlots = kSlotPositions180;
+            } else if (!strcmp(value, "270")) {
+                gQuadSlots = kSlotPositions270;
+            }
         } else if (!strcmp(value, "0")) {
             setSlotPositions(kSlotPositions0);
         } else if (!strcmp(value, "90")) {
@@ -471,6 +510,29 @@ int adevSetParameters(audio_hw_device* dev, const char* kvpairs) {
     str_parms_destroy(parms);
 
     return gStockSetParameters(dev, params.c_str());
+}
+
+void loadSoundBooster() {
+    // Kept loaded: the effect HAL holds the same library.
+    const auto handle = dlopen(kSoundBoosterLibPath, RTLD_NOW);
+
+    if (handle == nullptr) {
+        ALOGW("Sound Booster not available: %s", dlerror());
+        return;
+    }
+
+    gEndpointCreate = reinterpret_cast<decltype(gEndpointCreate)>(
+            dlsym(handle, "SoundBooster_endpointCreate"));
+    gEndpointRelease = reinterpret_cast<decltype(gEndpointRelease)>(
+            dlsym(handle, "SoundBooster_endpointRelease"));
+    gEndpointProcess = reinterpret_cast<decltype(gEndpointProcess)>(
+            dlsym(handle, "SoundBooster_endpointProcess"));
+
+    if (gEndpointCreate == nullptr || gEndpointRelease == nullptr ||
+        gEndpointProcess == nullptr) {
+        ALOGW("%s has no endpoints", kSoundBoosterLibPath);
+        gEndpointCreate = nullptr;
+    }
 }
 
 int adevOpen(const hw_module_t* /* module */, const char* name, hw_device_t** device) {
@@ -512,6 +574,7 @@ int adevOpen(const hw_module_t* /* module */, const char* name, hw_device_t** de
             gQuadSpeakers = property_get_int32(kSpeakerChannelsProperty, 2) == 4;
 
             if (gQuadSpeakers) {
+                loadSoundBooster();
                 gStockOpenOutputStream = adev->open_output_stream;
                 adev->open_output_stream = adevOpenOutputStream;
                 gStockCloseOutputStream = adev->close_output_stream;

@@ -11,6 +11,7 @@ cc_library_shared {
     compile_multilib: "32",
     srcs: ["audio_hw.cpp"],
     shared_libs: [
+        "libaudioutils",
         "libcutils",
         "libhardware",
         "liblog",

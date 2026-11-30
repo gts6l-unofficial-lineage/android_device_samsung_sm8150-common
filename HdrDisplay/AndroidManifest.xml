@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 lunar-seal
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.samsung.hdrdisplay"
+    android:sharedUserId="android.uid.system">
+
+    <!-- SurfaceFlinger HDR layer info -->
+    <uses-permission android:name="android.permission.CONTROL_DISPLAY_BRIGHTNESS" />
+
+    <!-- Persistent: the system starts the app at boot and restarts it if it dies. -->
+    <application
+        android:name=".HdrDisplayApp"
+        android:label="Samsung HDR display"
+        android:persistent="true"
+        android:directBootAware="true"
+        android:allowBackup="false" />
+</manifest>

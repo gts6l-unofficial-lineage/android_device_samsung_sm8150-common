@@ -95,6 +95,10 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.allocator-service \
     vendor.qti.hardware.memtrack-service
 
+# Panel HDR mode (mDNIe HDR table, ACL off) during HDR video, as on stock
+PRODUCT_PACKAGES += \
+    SamsungHdrDisplay
+
 # Camera / sensor shims (ALooper_*_forCamera for the stock sensor listener)
 PRODUCT_PACKAGES += \
     libshim_sensorndkbridge

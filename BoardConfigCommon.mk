@@ -184,6 +184,11 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
     hardware/samsung/vintf/samsung_framework_compatibility_matrix.xml
 
+# Display
+# The qcom-caf display HAL passes the UDFPS z-order bit of the pressed layer to the
+# kernel only when built with FOD_ZPOS (hardware/qcom-caf/common/BoardConfigQcom.mk).
+TARGET_USES_FOD_ZPOS := true
+
 # Media
 TARGET_USES_ION := true
 

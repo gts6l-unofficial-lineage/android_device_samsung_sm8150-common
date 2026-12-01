@@ -302,3 +302,14 @@ service vendor.contexthub-hal-1-0 /vendor/bin/hw/android.hardware.contexthub@1.0
     user system
     group system
     disabled
+
+# As on stock, keep the composer out of the little-core cpuset that the AOSP service
+# definition puts it in (task_profiles ServiceCapacityLow = system-background, CPUs 0-3).
+service vendor.hwcomposer-2-4 /vendor/bin/hw/android.hardware.graphics.composer@2.4-service
+    override
+    class hal animation
+    user system
+    group graphics drmrpc
+    capabilities SYS_NICE
+    onrestart restart surfaceflinger
+    task_profiles HighPerformance

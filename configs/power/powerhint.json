@@ -132,6 +132,26 @@
             "ResetOnInit": true
         },
         {
+            "Name": "CPUBigMaxLimit",
+            "Path": "/sys/power/cpufreq_max_limit",
+            "Values": [
+                "1708800",
+                "1804800",
+                "-1"
+            ],
+            "ResetOnInit": true
+        },
+        {
+            "Name": "GPUMaxFreq",
+            "Path": "/sys/class/kgsl/kgsl-3d0/max_clock_mhz",
+            "Values": [
+                "427",
+                "499",
+                "585"
+            ],
+            "ResetOnInit": true
+        },
+        {
             "Name": "BatterySiopLevel",
             "Path": "/sys/class/power_supply/battery/siop_level",
             "Values": [
@@ -269,6 +289,30 @@
             "Node": "BatteryLcdStatus",
             "Duration": 0,
             "Value": "1"
+        },
+        {
+            "PowerHint": "THERMAL_skin-game_LIGHT",
+            "Node": "CPUBigMaxLimit",
+            "Duration": 0,
+            "Value": "1804800"
+        },
+        {
+            "PowerHint": "THERMAL_skin-game_LIGHT",
+            "Node": "GPUMaxFreq",
+            "Duration": 0,
+            "Value": "499"
+        },
+        {
+            "PowerHint": "THERMAL_skin-game_MODERATE",
+            "Node": "CPUBigMaxLimit",
+            "Duration": 0,
+            "Value": "1708800"
+        },
+        {
+            "PowerHint": "THERMAL_skin-game_MODERATE",
+            "Node": "GPUMaxFreq",
+            "Duration": 0,
+            "Value": "427"
         },
         {
             "PowerHint": "THERMAL_skin-charge_LIGHT",

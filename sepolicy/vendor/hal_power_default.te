@@ -11,3 +11,9 @@ allow hal_power_default vendor_sysfs_sensors:file { open write };
 binder_call(servicemanager, hal_power_default)
 
 allow hal_power_default vendor_proc_sched_boost:file rw_file_perms;
+
+# Thermal caps on the thermal HAL's hints: Samsung's CPU frequency limit and the GPU's maximum clock
+# (both group system, see init.samsung.rc), as Samsung's thermal service writes them on stock
+allow hal_power_default sysfs_power:file rw_file_perms;
+allow hal_power_default sysfs_kgsl:dir search;
+allow hal_power_default sysfs_kgsl:file rw_file_perms;

@@ -64,8 +64,8 @@ odm                                      /odm                   ext4    ro,barri
 /dev/block/bootdevice/by-name/sec_efs    /efs                   ext4    noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic                    wait,check
 /dev/block/bootdevice/by-name/dqmdbg     /dqmdbg                ext4    noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic                    wait,check
 /dev/block/bootdevice/by-name/carrier    /carrier               ext4    noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic                    defaults,nofail,check
-# Stock also waits on by-name/spu here; that partition does not exist on gts6l and the wait
-# stalls mount_all for ~20 s, so it is left out.
+# Stock also mounts by-name/spu here (flags nofail,check); that partition does not exist on gts6l
+# and the entry stalls mount_all for ~20 s, so it is left out.
 
 
 # Recovery

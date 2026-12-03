@@ -180,4 +180,8 @@
 
     <!-- For performance and storage reasons, limit the number of fingerprints per user -->
     <integer name="config_fingerprintMaxTemplatesPerUser">4</integer>
+
+    <!-- Whether the display color transform is applied by the hardware composer
+         (true) or by SurfaceFlinger on the GPU (false). -->
+    <bool name="config_setColorTransformAccelerated">true</bool>
 </resources>

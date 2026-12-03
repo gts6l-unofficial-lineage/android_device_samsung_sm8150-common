@@ -132,6 +132,15 @@
             "ResetOnInit": true
         },
         {
+            "Name": "BatterySiopLevel",
+            "Path": "/sys/class/power_supply/battery/siop_level",
+            "Values": [
+                "70",
+                "100"
+            ],
+            "ResetOnInit": true
+        },
+        {
             "Name": "DoubleTapToWakeEnable",
             "Path": "/sys/class/sec/tsp/cmd",
             "Values": [
@@ -260,6 +269,12 @@
             "Node": "BatteryLcdStatus",
             "Duration": 0,
             "Value": "1"
+        },
+        {
+            "PowerHint": "THERMAL_skin-charge_LIGHT",
+            "Node": "BatterySiopLevel",
+            "Duration": 0,
+            "Value": "70"
         },
         {
             "PowerHint": "DOUBLE_TAP_TO_WAKE",

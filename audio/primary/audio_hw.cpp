@@ -58,6 +58,9 @@ constexpr int kSlotPositions270[] = {0, 0, 1, 1};
 // Booster, which the effect that SoundBoosterStage attaches controls), or, while that effect is
 // off, by giving each speaker the left or the right channel by rotation. The amplifiers stay on
 // the slots of the stock mixer paths (0 to 3).
+//
+// As in the stock framework, the library runs the engine that belongs to the flags of the
+// output, and is told the audio mode: its engine of the primary output stops during a VoIP call.
 constexpr char kSpeakerChannelsProperty[] = "ro.vendor.audio.soundbooster.channels";
 
 // The effect library, loaded by the effect HAL in this process too; see SoundBoosterEffect.cpp
@@ -65,10 +68,11 @@ constexpr char kSpeakerChannelsProperty[] = "ro.vendor.audio.soundbooster.channe
 constexpr char kSoundBoosterLibPath[] = "/vendor/lib/soundfx/libsamsungSoundbooster_plus.so";
 
 struct SoundBoosterEndpoint;
-SoundBoosterEndpoint* (*gEndpointCreate)(uint32_t sampleRate);
+SoundBoosterEndpoint* (*gEndpointCreate)(uint32_t sampleRate, audio_output_flags_t flags);
 void (*gEndpointRelease)(SoundBoosterEndpoint* endpoint);
 int (*gEndpointProcess)(SoundBoosterEndpoint* endpoint, float* out, float* in, size_t frames,
                         bool speaker);
+void (*gEndpointSetAudioMode)(audio_mode_t mode);
 
 // Frames converted to float at a time.
 constexpr size_t kEndpointFrames = 1024;
@@ -152,6 +156,7 @@ std::mutex gHookLock;
 
 hw_module_t* gStockModule;
 int (*gStockSetParameters)(audio_hw_device*, const char*);
+int (*gStockSetMode)(audio_hw_device*, audio_mode_t);
 int (*gStockOpenOutputStream)(audio_hw_device*, audio_io_handle_t, audio_devices_t,
                               audio_output_flags_t, audio_config*, audio_stream_out**,
                               const char*);
@@ -420,7 +425,8 @@ int adevOpenOutputStream(audio_hw_device* dev, audio_io_handle_t handle, audio_d
     quad->devices = devices;
     quad->format = format;
     quad->endpoint = gEndpointCreate != nullptr
-                             ? gEndpointCreate(stream->common.get_sample_rate(&stream->common))
+                             ? gEndpointCreate(stream->common.get_sample_rate(&stream->common),
+                                               flags)
                              : nullptr;
     quad->stereo.resize(2 * kEndpointFrames);
     quad->quad.resize(4 * kEndpointFrames);
@@ -459,6 +465,11 @@ void adevCloseOutputStream(audio_hw_device* dev, audio_stream_out* stream) {
     }
 
     gStockCloseOutputStream(dev, stream);
+}
+
+int adevSetMode(audio_hw_device* dev, audio_mode_t mode) {
+    gEndpointSetAudioMode(mode);
+    return gStockSetMode(dev, mode);
 }
 
 int adevSetParameters(audio_hw_device* dev, const char* kvpairs) {
@@ -528,8 +539,11 @@ void loadSoundBooster() {
     gEndpointProcess = reinterpret_cast<decltype(gEndpointProcess)>(
             dlsym(handle, "SoundBooster_endpointProcess"));
 
+    gEndpointSetAudioMode = reinterpret_cast<decltype(gEndpointSetAudioMode)>(
+            dlsym(handle, "SoundBooster_endpointSetAudioMode"));
+
     if (gEndpointCreate == nullptr || gEndpointRelease == nullptr ||
-        gEndpointProcess == nullptr) {
+        gEndpointProcess == nullptr || gEndpointSetAudioMode == nullptr) {
         ALOGW("%s has no endpoints", kSoundBoosterLibPath);
         gEndpointCreate = nullptr;
     }
@@ -582,6 +596,10 @@ int adevOpen(const hw_module_t* /* module */, const char* name, hw_device_t** de
                 if (adev->create_audio_patch != nullptr) {
                     gStockCreateAudioPatch = adev->create_audio_patch;
                     adev->create_audio_patch = adevCreateAudioPatch;
+                }
+                if (gEndpointCreate != nullptr) {
+                    gStockSetMode = adev->set_mode;
+                    adev->set_mode = adevSetMode;
                 }
 
                 // What the stock framework sends once its effect for the four speakers is

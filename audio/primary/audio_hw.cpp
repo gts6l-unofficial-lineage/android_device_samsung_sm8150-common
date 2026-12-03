@@ -483,17 +483,23 @@ int adevSetParameters(audio_hw_device* dev, const char* kvpairs) {
     char value[32];
 
     if (str_parms_get_str(parms, "rotation", value, sizeof(value)) >= 0) {
+        const char* displayRotation = nullptr;
+
         if (gQuadSpeakers) {
             // The amplifiers keep their slots: Sound Booster places the channels, or the
             // wrapper while it is off.
             if (!strcmp(value, "0")) {
                 gQuadSlots = kSlotPositions0;
+                displayRotation = "0";
             } else if (!strcmp(value, "90")) {
                 gQuadSlots = kSlotPositions90;
+                displayRotation = "1";
             } else if (!strcmp(value, "180")) {
                 gQuadSlots = kSlotPositions180;
+                displayRotation = "2";
             } else if (!strcmp(value, "270")) {
                 gQuadSlots = kSlotPositions270;
+                displayRotation = "3";
             }
         } else if (!strcmp(value, "0")) {
             setSlotPositions(kSlotPositions0);
@@ -510,6 +516,17 @@ int adevSetParameters(audio_hw_device* dev, const char* kvpairs) {
         const auto str = str_parms_to_str(parms);
         params = str;
         free(str);
+
+        // Except for the Sound Booster of the DSP, which the stock HAL runs on a compress
+        // offload stream on the speakers: Samsung's framework reports the display rotation
+        // (Surface.ROTATION_*) for it.
+        if (displayRotation != nullptr) {
+            if (!params.empty()) {
+                params += ";";
+            }
+            params += "g_hw_display_rotation=";
+            params += displayRotation;
+        }
     }
 
     // Samsung sets the g_sco_samplerate audio parameter in the framework.

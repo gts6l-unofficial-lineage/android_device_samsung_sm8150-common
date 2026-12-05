@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Messages for the vendor acquired codes of the Samsung fingerprint HAL.
+         The index is the vendor code (SEM_FINGERPRINT_ACQUIRED_* - 1000);
+         an empty item shows no message. -->
+    <string-array name="fingerprint_acquired_vendor">
+        <!-- 0: unused -->
+        <item></item>
+        <!-- 1: WET_FINGER -->
+        <item>Dry your finger and try again.</item>
+        <!-- 2: DUPLICATED_IMAGE -->
+        <item>Move your finger a little with each touch.</item>
+        <!-- 3: LIGHT_TOUCH -->
+        <item>Press a bit more firmly.</item>
+        <!-- 4: TSP_BLOCK -->
+        <item>Keep the S Pen tip away from the screen while scanning your fingerprint.</item>
+        <!-- 5: TSP_UNBLOCK -->
+        <item></item>
+    </string-array>
+
+    <!-- Messages for the vendor error codes of the Samsung fingerprint HAL.
+         The index is the vendor code (SEM_FINGERPRINT_ERROR_* - 1000). -->
+    <string-array name="fingerprint_error_vendor">
+        <!-- 0: unused -->
+        <item>Something went wrong. Try again.</item>
+        <!-- 1: CALIBRATION -->
+        <item>The fingerprint sensor needs calibration. Make sure the screen is clean and dry and try again.</item>
+        <!-- 2: SYSTEM_FAILURE -->
+        <item>Fingerprint sensor error. If this keeps happening, restart the tablet.</item>
+        <!-- 3: SERVICE_FAILURE -->
+        <item>The fingerprint sensor isn\'t responding. Try again later or restart the tablet.</item>
+        <!-- 4: TEMPLATE_CORRUPTED -->
+        <item>The saved fingerprint data can\'t be read. If this keeps happening, remove your fingerprints and add them again.</item>
+        <!-- 5: INVALID_HW -->
+        <item>Fingerprint sensor error. If this keeps happening, restart the tablet.</item>
+        <!-- 6: TEMPLATE_FORMAT_CHANGED -->
+        <item>The saved fingerprint data can\'t be used. If this keeps happening, remove your fingerprints and add them again.</item>
+        <!-- 7: PATTERN_DETECTED -->
+        <item>This fingerprint is already added, or the sensor can\'t read it. Use a finger that isn\'t added yet, touch with the middle of your fingertip and remove any thick screen protector.</item>
+    </string-array>
+</resources>

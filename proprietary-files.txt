@@ -73,6 +73,13 @@ vendor/bin/hw/android.hardware.cas@1.2-service
 vendor/etc/init/android.hardware.cas@1.2-service.rc:vendor/etc/init/android.hardware.cas@1.2-service-samsung.rc
 vendor/etc/vintf/manifest/android.hardware.cas@1.2-service.xml:vendor/etc/vintf/manifest/android.hardware.cas@1.2-service-samsung.xml
 
+# Configstore (capability config store HAL; vpp.configstore.xml is read by the OMX core
+# through libplatformconfig)
+vendor/bin/hw/vendor.qti.hardware.capabilityconfigstore@1.0-service
+vendor/etc/configstore/vpp.configstore.xml
+vendor/etc/init/vendor.qti.hardware.capabilityconfigstore@1.0-service.rc
+vendor/lib64/hw/vendor.qti.hardware.capabilityconfigstore@1.0-impl.so
+
 # DRM (QSEECOM / TEE)
 vendor/bin/hw/vendor.qti.hardware.qseecom@1.0-service
 vendor/etc/init/qseecomd.rc

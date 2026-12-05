@@ -1,3 +1,6 @@
+# Bluetooth
+ro.factory.factory_binary                        u:object_r:exported_system_prop:s0
+
 # Camera
 service.camera.                                  u:object_r:sec_camera_prop:s0
 

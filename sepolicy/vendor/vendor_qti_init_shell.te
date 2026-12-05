@@ -1,10 +1,18 @@
 allow vendor_qti_init_shell sysfs:file { read write open };
 
-# Stock init.qcom.post_boot.sh chowns governor tunables, devfreq limits, QDSS nodes and the
-# Samsung key reset/wakeup switches (for the Samsung framework) it does not need to own
+# Stock init.qcom.post_boot.sh chowns governor tunables, devfreq limits, QDSS nodes, the
+# Samsung key reset/wakeup switches and lpm_levels' secdebug (for the Samsung framework)
+# it does not need to own
 dontaudit vendor_qti_init_shell sysfs_devices_system_cpu:file setattr;
 dontaudit vendor_qti_init_shell vendor_sysfs_devfreq:file setattr;
+dontaudit vendor_qti_init_shell vendor_sysfs_msm_power:file setattr;
 dontaudit vendor_qti_init_shell vendor_sysfs_qdss_dev:file setattr;
 dontaudit vendor_qti_init_shell vendor_sysfs_sec_key:file setattr;
+
+# Samsung services that do not exist here: post_boot stops at_distributor and
+# sec_diag_uart_log and announces it in /dev/kmsg, init.class_main.sh on the
+# Wi-Fi model (baseband apq) stops the legacy ril-daemon
+dontaudit vendor_qti_init_shell ctl_stop_prop:property_service set;
+dontaudit vendor_qti_init_shell kmsg_device:chr_file w_file_perms;
 
 allow vendor_qti_init_shell vendor_proc_sched_boost:file w_file_perms;

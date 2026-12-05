@@ -11,3 +11,6 @@ allow vold {
     sec_efs_file
     spu_file
 }:file create_file_perms;
+
+# fstrim of the /dqmdbg mount (FITRIM is granted by the platform policy)
+allow vold dqmdbg_file:dir { open read ioctl };

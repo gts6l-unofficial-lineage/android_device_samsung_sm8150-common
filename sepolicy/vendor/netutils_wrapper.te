@@ -13,3 +13,7 @@ allow netutils_wrapper rild:tcp_socket { read write };
 allow netutils_wrapper rild:udp_socket { read write };
 allow netutils_wrapper rild:netlink_generic_socket { read write };
 allow netutils_wrapper rild:netlink_xfrm_socket { read write };
+
+# rild (libsec-ril) execs the wrapper while it holds /efs/DAK/sakeccert0.der open; the wrapper
+# does not use the inherited descriptor and the kernel closes it
+dontaudit netutils_wrapper dak_efs_file:file read;

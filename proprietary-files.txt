@@ -23,32 +23,23 @@ vendor/lib64/libcdsprpc.so
 vendor/etc/acdbdata/adsp_avs_config.acdb
 vendor/etc/audio_configs.xml
 vendor/etc/audio_configs_stock.xml
-vendor/lib/hw/audio.primary.msmnile.so
 vendor/lib/hw/sound_trigger.primary.msmnile.so
 vendor/lib/hw/vendor.qti.hardware.audiohalext@1.0-impl.so
 vendor/lib/lib_SoundAlive_SRC384_ver320.so
 vendor/lib/lib_soundaliveresampler.so
-vendor/lib/liba2dpoffload.so
 vendor/lib/libadm.so
 vendor/lib/libaudio_log_utils.so
 vendor/lib/libaudio_soundtrigger.so
 vendor/lib/libaudioconfigstore.so
 vendor/lib/libaudioparsers.so
-vendor/lib/libbatterylistener.so
-vendor/lib/libcirrusspkrprot.so
 vendor/lib/libcomprcapture.so
 vendor/lib/libdiag.so
-vendor/lib/libexthwplugin.so
 vendor/lib/libfloatingfeature.so
 vendor/lib/libhdmiedid.so
-vendor/lib/libhdmipassthru.so
-vendor/lib/libhfp.so
 vendor/lib/librecordalive.so;DUMMY_SHARED_LIB
 vendor/lib/libsamsungVoipResampler.so
 vendor/lib/libscc_sthal.so
 vendor/lib/libsecaudioinfo.so
-vendor/lib/libsndmonitor.so
-vendor/lib/libspkrprot.so
 vendor/lib/libunshorten.so
 vendor/lib/vendor.qti.hardware.audiohalext@1.0.so
 vendor/lib64/libdiag.so
@@ -207,15 +198,6 @@ vendor/firmware/a640_gmu.bin
 
 # IPA
 vendor/etc/init/ipa_fws.rc
-
-# IPA (firmware)
-vendor/firmware/ipa_fws.b00
-vendor/firmware/ipa_fws.b01
-vendor/firmware/ipa_fws.b02
-vendor/firmware/ipa_fws.b03
-vendor/firmware/ipa_fws.b04
-vendor/firmware/ipa_fws.elf
-vendor/firmware/ipa_fws.mdt
 
 # Keymaster
 vendor/bin/sec_nvm

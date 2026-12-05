@@ -39,6 +39,9 @@ type vendor_sysfs_input, fs_type, sysfs_type;
 # Keymaster
 type vendor_keymaster_data_file, file_type, data_file_type;
 
+# Keys: Samsung's power key reset and wakeup, volume key wakeup
+type vendor_sysfs_sec_key, fs_type, sysfs_type;
+
 # Last kmsg
 type proc_last_kmsg, fs_type, proc_type;
 

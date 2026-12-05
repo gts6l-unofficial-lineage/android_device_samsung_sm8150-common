@@ -1,9 +1,10 @@
 allow vendor_qti_init_shell sysfs:file { read write open };
 
-# Stock init.qcom.post_boot.sh chowns governor tunables, devfreq limits and QDSS nodes it does
-# not need to own
+# Stock init.qcom.post_boot.sh chowns governor tunables, devfreq limits, QDSS nodes and the
+# Samsung key reset/wakeup switches (for the Samsung framework) it does not need to own
 dontaudit vendor_qti_init_shell sysfs_devices_system_cpu:file setattr;
 dontaudit vendor_qti_init_shell vendor_sysfs_devfreq:file setattr;
 dontaudit vendor_qti_init_shell vendor_sysfs_qdss_dev:file setattr;
+dontaudit vendor_qti_init_shell vendor_sysfs_sec_key:file setattr;
 
 allow vendor_qti_init_shell vendor_proc_sched_boost:file w_file_perms;

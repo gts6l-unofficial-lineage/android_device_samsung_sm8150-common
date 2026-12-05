@@ -45,6 +45,14 @@ PRODUCT_PACKAGES += \
     init.target.rc \
     ueventd.qcom.rc
 
+# Local test builds only: an adb public key in recovery_adb_keys (not committed) lets that
+# computer use adb in recovery without "Enable ADB" (recovery cannot read the keys from the
+# encrypted /data). Release builds move the file aside (tools/build-both.sh).
+ifneq ($(wildcard $(COMMON_PATH)/recovery_adb_keys),)
+PRODUCT_COPY_FILES += \
+    $(COMMON_PATH)/recovery_adb_keys:$(TARGET_COPY_OUT_RECOVERY)/root/adb_keys
+endif
+
 PRODUCT_PACKAGES += \
     init.qcom.usb.rc \
     init.qcom.usb.sh

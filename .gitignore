@@ -1,0 +1,2 @@
+# Local adb key for test-build recovery (see common.mk); never committed
+/recovery_adb_keys

@@ -238,6 +238,14 @@ on boot
     chown system system /sys/class/sec/sec_debug/FMM_lock
     chmod 0660 /sys/class/sec/sec_debug/FMM_lock
 
+# USB: Type-C role switching by the USB HAL
+    chown root system /sys/class/typec/port0/data_role
+    chown root system /sys/class/typec/port0/power_role
+    chown root system /sys/class/typec/port0/port_type
+    chmod 664 /sys/class/typec/port0/data_role
+    chmod 664 /sys/class/typec/port0/power_role
+    chmod 664 /sys/class/typec/port0/port_type
+
 service factory_ssc /vendor/bin/factory.ssc
     class core
     user system
